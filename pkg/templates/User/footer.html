@@ -1,0 +1,243 @@
+<!-- Footer -->
+<style>
+   .footer-menu {
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
+    background-color: #111;
+    flex-wrap: wrap; /* responsive */
+  }
+  .menu-item {
+    flex: 1;
+    text-align: center;
+    padding: 15px 10px;
+    text-decoration: none;
+    color: #fff;
+    transition: all 0.3s ease;
+    min-width: 100px;
+  }
+  .menu-item i {
+    font-size: 20px;
+    color: red;
+    display: block;
+    margin-bottom: 8px;
+  }
+  .menu-item span { font-size: 14px; display: block; }
+  .menu-item:hover { background-color: #fff; color: red; }
+  .menu-item:hover i { color: red; }
+  .menu-item.active { background-color: red; color: #fff; }
+  .menu-item.active i { color: #fff; }
+
+  /* Footer */
+  .site-footer {
+    background-color: #111;
+    color: #fff;
+    padding: 15px 20px;
+    font-size: 14px;
+  }
+  .site-footer .container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .site-footer a {
+    color: #fff;
+    text-decoration: none;
+    transition: color 0.3s ease;
+  }
+  .site-footer a:hover { color: red; }
+
+  /* Back-to-Top Button */
+  .back-to-top {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: red;
+    color: #fff;
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    transition: background 0.3s ease;
+    z-index: 999;
+  }
+  .back-to-top:hover { background: #b30000; }
+  .back-to-top i { font-size: 20px; }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .footer-menu { flex-wrap: wrap; }
+    .menu-item { flex: 1 1 50%; } /* two per row */
+  }
+  @media (max-width: 480px) {
+    .menu-item { flex: 1 1 100%; } /* one per row */
+  
+  
+}
+</style>
+<div class="footer-menu">
+  <a href="/track/" class="menu-item active">
+    <i class="fas fa-shipping-fast"></i>
+    <span>Track Your Shipment</span>
+  </a>
+  
+  <a href="/book-shipment/" class="menu-item">
+    <i class="fas fa-truck"></i>
+    <span>Ship Now</span>
+  </a>
+  {% if session.get('user_id') %}
+   <a href="{{ url_for('dashboard') }}" class="menu-item">
+    <i class="fas fa-tachometer-alt"></i>
+    <span>Dashboard</span>
+
+    <a href="{{ url_for('logout') }}" class="menu-item">
+    <i class="fas fa-sign-out-alt ms-1"></i>
+    <span>Logout</span>
+  </a>
+ 
+  </a>
+  {% else %}
+  <a href="{{ url_for('auth') }}" class="menu-item">
+    <i class="fas fa-user-plus"></i>
+    <span>Open an Account</span>
+  </a>
+
+  <a href="{{ url_for('auth') }}" class="menu-item">
+    <i class="fas fa-user"></i>
+    <span>Login</span>
+  {% endif %}
+</div>
+
+
+
+
+<footer class="site-footer bg-light text-dark">
+  <div class="container text-center">
+    <div class="footer-main mb-2">
+      Copyright © <span id="year"></span> 
+      <strong>OMAK Multi Concept LTD</strong> | All rights reserved.
+      <br>
+      <a href="#" class="text-danger" data-bs-toggle="modal" data-bs-target="#termsModal">Terms of Use</a> | 
+      <a href="#" class="text-danger" data-bs-toggle="modal" data-bs-target="#privacyModal">Privacy Policy</a>
+    </div>
+
+    <!-- Subtle developer credit -->
+    <div class="footer-credit mt-2">
+      <small class="text-muted">
+        Developed by 
+        <a class="text-primary" href="https://sheundiran.github.io/Sheun_Portfolio/" target="_blank">
+          FAVERA TECH
+        </a>
+      </small>
+    </div>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('year').textContent = new Date().getFullYear();
+</script>
+
+
+<!-- Terms of Use Modal -->
+<div class="modal fade" id="termsModal" tabindex="-1" aria-labelledby="termsLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header bg-danger text-white">
+        <h5 class="modal-title bg-danger text-dark " id="termsLabel">OMAK MULTI CONCEPT LTD - Terms of Use</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <h6>1. Acceptance of Terms</h6>
+        <p>By accessing or using the OMAK Logistics platform, you agree to these Terms of Use. If you do not agree, please discontinue use.</p>
+
+        <h6>2. Services</h6>
+        <p>We provide shipment booking, tracking, and delivery services. Services may be updated or discontinued without prior notice.</p>
+
+        <h6>3. User Responsibilities</h6>
+        <ul>
+          <li>Provide accurate and complete information when booking or tracking shipments.</li>
+          <li>Safeguard your tracking codes and login credentials.</li>
+          <li>Do not misuse the platform (fraudulent shipments, prohibited items, unlawful activity).</li>
+        </ul>
+
+        <h6>4. Limitation of Liability</h6>
+        <p>We are not responsible for delays or damages beyond our control, including natural disasters, customs delays, or third-party carriers.</p>
+
+        <h6>5. Governing Law</h6>
+        <p>These terms are governed by the laws of Nigeria.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Privacy Policy Modal -->
+<div class="modal fade" id="privacyModal" tabindex="-1" aria-labelledby="privacyLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header bg-danger text-white">
+        <h5 class="modal-title text-dark" id="privacyLabel">OMAK MULTI CONCEPT LTD - Privacy Policy</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <h6>1. Introduction</h6>
+        <p>OMAK Logistics respects your privacy and protects your personal data.</p>
+
+        <h6>2. Information We Collect</h6>
+        <ul>
+          <li>Personal info (name, phone, email, address)</li>
+          <li>Shipment details (sender/receiver info, tracking numbers)</li>
+          <li>Technical data (IP address, browser, device type)</li>
+        </ul>
+
+        <h6>3. Use of Information</h6>
+        <p>We use your data to process shipments, send updates, improve services, and comply with regulations.</p>
+
+        <h6>4. Data Security</h6>
+        <p>We implement safeguards to protect your information, though no system is 100% secure.</p>
+
+        <h6>5. Your Rights</h6>
+        <p>You may request access, correction, or deletion of your data at: <strong>info@omaklogistics.com</strong></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Bootstrap JS (needed for modals) -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+
+<!-- Back to Top Button -->
+<div class="back-to-top" id="backToTop">
+  <i class="fas fa-arrow-up"></i>
+</div>
+
+<script>
+  // Footer year
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  // Back to Top
+  const backToTop = document.getElementById('backToTop');
+  window.addEventListener('scroll', () => {
+    backToTop.style.display = window.scrollY > 200 ? 'flex' : 'none';
+  });
+  backToTop.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+</script>
+
+<script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+</body>
+</html>
+

@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="/static/bootstrap/css/bootstrap.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="/static/index.css">
+  <title>OMAK Logistics — OMAK Multi Concept LTD - {{ title }}</title>
+
+  <style>
+    .quick .dropdown-item:hover {
+    color: red !important;   /* or black */
+  }
+    nav {
+      font-size: larger;
+      padding: 5px 0px;
+      font-weight: 200px;
+      
+    }
+
+  /* Reset nav list */
+.nav-list {
+  
+  display: flex;
+  gap: 0px;           /* reduce space between items */
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+
+    .nav-item {
+      position: relative;
+    }
+
+   .nav-link {
+  font-size: 18px;        /* ✅ slightly bigger than 15px */
+  font-weight: 400;       /* ✅ semi-bold (not too heavy) */
+  color: #082027;
+  text-decoration: none;
+  padding:  4px;      /* ✅ a little more breathing room */
+  border-radius: 4px;
+  transition: all 0.2s;
+  letter-spacing: 0.3px;  /* ✅ small spacing for neatness */
+}
+
+.nav-link:hover {
+  color: red;
+  font-weight: 600;       /* ✅ bold on hover */
+}
+
+
+    /* Dropdown Menu */
+   .dropdown-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  background: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 30px;
+  padding-left: 0px;
+  margin-left: 0px;
+  min-width: 1000px; /* wider card */
+  display: none;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.1);
+  z-index: 10;
+}
+
+.dropdown-menu ul li a {
+  display: block;
+  padding: 8px 12px;
+  color: #082027;
+  font-size: 16px;
+  transition: all 0.2s;
+}
+
+.dropdown-menu ul li a:hover {
+  background: #f8f9fa;
+  color: red;
+}
+
+.nav-item:hover .dropdown-menu {
+  display: block;
+  animation: fadeIn 0.3s ease-in-out;
+  color: red;
+}
+
+    @keyframes fadeIn {
+      from {opacity: 0; transform: translateY(10px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+   
+
+    body{
+      margin:0;
+      font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;
+      background:var(--bg);
+      color:#fff;
+    }
+    a{text-decoration:none;color:inherit}
+
+    /* ✅ Fixed Topbar background */
+    .topbar {
+      min-height: 50px;
+      background-color: #000; 
+      color: white;
+      padding: 6px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 15px;
+      border-top: 2px solid red;
+    }
+
+    .topbar .container{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      width:100%;
+    }
+    .topbar  a:hover  {
+      color:red;
+    }
+
+    /* Subsidiaries links */
+    .subs-list{display:flex;gap:14px;}
+    .subs-list a{
+      font-weight:600;
+      color:var(--muted);
+      transition:0.3s;
+    }
+    .subs-list a:hover{
+      color:var(--brand);
+    }
+
+    /* Contact Icons */
+    .contact-icons {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+    }
+    /* Contact Icons - Blue */
+.contact-icons a {
+  font-size: 17px;
+  color: #007bff;   /* ✅ bootstrap blue */
+  transition: 0.3s;
+}
+.contact-icons a:hover {
+  color: red;       /* or keep blue-dark */
+}
+
+/* Location Selector - Blue */
+.location-selector select {
+  padding: 3px 6px;
+  border-radius: 6px;
+  border: 1px solid #007bff;
+  font-size: 16px;
+  background: #fff;   /* white dropdown background */
+  color: #007bff;     /* blue text */
+}
+
+    
+  </style>
+  
+</head>
+<body>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    {% for category, message in messages %}
+      <div class="alert alert-{{ category }} alert-dismissible fade show mt-2" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    {% endfor %}
+  {% endif %}
+{% endwith %}
+
+<!-- Topbar (tiny header) -->
+<div class="topbar">
+  <div class="container d-flex align-items-center justify-content-between">
+
+    <!-- Links -->
+    <div class="top-links">
+      <a href="#">Omak Express 🔹</a>
+      <a href="#">Omak Logistics 🔹</a>
+      <a href="#">Omak Freight 🔹</a>
+      <a href="#">Omak Support Services 🔹</a>
+    </div>
+
+    <!-- Contact + Location -->
+    <div class="quick-actions d-flex align-items-center">
+      <div class="contact-icons me-3">
+        <a href="tel:+2348069361287" title="Call OMAK"><i class="fas fa-phone"></i></a>
+        <a href="mailto:omakmult7@gmail.com" title="Email OMAK"><i class="fas fa-envelope"></i></a>
+        <a href="https://wa.me/2348069361287" target="_blank" title="Chat on WhatsApp"><i class="fab fa-whatsapp"></i></a>
+      </div>
+
+      <div class="location-selector">
+        <select id="country" name="country">
+          <option value="">Choose Location</option>
+          <option value="nigeria">Nigeria</option>
+          <option value="niger">Niger</option>
+          <option value="benin">Benin</option>
+        </select>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<style>
+/* Base Topbar */
+.topbar {
+  background: #222;
+  color: white;
+  font-size: 14px;
+  padding: 5px 0;
+}
+.topbar a {
+  color: white;
+  margin-right: 15px;
+  text-decoration: none;
+}
+.topbar a:hover {
+  text-decoration: underline;
+}
+.topbar select {
+  padding: 2px 6px;
+}
+
+/* Mobile view: show only the select dropdown */
+@media (max-width: 768px) {
+  .top-links,
+  .contact-icons {
+    display: none; /* hide links + icons */
+  }
+  .location-selector {
+    margin: 0;
+  }
+  .container {
+    justify-content: flex-start !important; /* push dropdown left */
+  }
+}
+</style>
+
+  
+
+
+ <!-- Main Header -->
+<header class="navbar navbar-expand-lg bg-white shadow-sm">
+  <div class="container d-flex align-items-center justify-content-between">
+
+    <!-- Logo -->
+    <a href="/" class="navbar-brand fw-bold text-danger" style="font-size: 22px;">
+      Omak Multi Concept Ltd
+    </a>
+
+    <!-- Hamburger (appears on mobile) -->
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+      aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <!-- Navigation -->
+    <div class="collapse navbar-collapse" id="mainNav">
+      <ul class="navbar-nav ms-auto" style="gap: 20px;">
+
+        <!-- About Us -->
+        <li class="nav-item dropdown position-static">
+          <a class="nav-link dropdown-toggle" href="/about/" data-bs-toggle="dropdown">ABOUT US</a>
+          <div class="dropdown-menu w-100 mt-0 border-0 shadow-lg p-4">
+            <div class="row">
+              <div class="col-md-5">
+                <img src="/static/images/oma.jpeg" class="img-fluid rounded" style="max-height:250px;" alt="Omak">
+              </div>
+              <div class="col-md-3">
+                <h6 class="fw-bold border-bottom border-danger">ABOUT OMAK MULTI</h6>
+                <a class="dropdown-item" href="/about/">ABOUT OMAK</a>
+                <a class="dropdown-item" href="#">Corporate Profile</a>
+                <a class="dropdown-item" href="#">Services</a>
+              </div>
+              <div class="col-md-3">
+                <h6 class="fw-bold border-bottom border-danger">Services</h6>
+                <a class="dropdown-item" href="#">OMAC Logistics</a>
+                <a class="dropdown-item" href="#">OMAC Flight</a>
+              </div>
+            </div>
+          </div>
+        </li>
+
+        <!-- Services -->
+        <li class="nav-item dropdown position-static">
+          <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">SERVICES</a>
+          <div class="dropdown-menu w-100 mt-0 border-0 shadow-lg p-4">
+            <div class="row text-center">
+              <div class="col-md-3">
+                <a href="/services" class="text-decoration-none">
+                  <img src="/static/images/state.jpg" class="img-fluid rounded mb-2" style="height:160px;object-fit:cover;">
+                  <h6 class="fw-bold">STATE RIDERS DELIVERY</h6>
+                </a>
+              </div>
+              <div class="col-md-3">
+                <a href="/services" class="text-decoration-none">
+                  <img src="/static/images/interstate.jpg" class="img-fluid rounded mb-2" style="height:160px;object-fit:cover;">
+                  <h6 class="fw-bold">INTERSTATE LOGISTICS</h6>
+                </a>
+              </div>
+              <div class="col-md-3">
+                <a href="/services" class="text-decoration-none">
+                  <img src="/static/images/intercontinental.jpeg" class="img-fluid rounded mb-2" style="height:160px;object-fit:cover;">
+                  <h6 class="fw-bold">INTERCONTINENTAL LOGISTICS</h6>
+                </a>
+              </div>
+              <div class="col-md-3">
+                <a href="/services" class="text-decoration-none">
+                  <img src="/static/images/cargo.jpg" class="img-fluid rounded mb-2" style="height:160px;object-fit:cover;">
+                  <h6 class="fw-bold">CARGO DELIVERY</h6>
+                </a>
+              </div>
+            </div>
+          </div>
+        </li>
+
+        <!-- Investor Relations -->
+        <li class="nav-item dropdown position-static">
+          <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">INVESTOR RELATIONS</a>
+          <div class="dropdown-menu w-100 mt-0 border-0 shadow-lg p-4">
+            <div class="row">
+              <div class="col-md-5">
+                <img src="/static/images/oma.jpeg" class="img-fluid rounded" style="max-height:250px;" alt="Omak">
+              </div>
+              <div class="col-md-3">
+                <h6 class="fw-bold border-bottom border-danger">ABOUT OMAK MULTI</h6>
+                <a class="dropdown-item" href="#">Corporate Profile</a>
+                <a class="dropdown-item" href="#">Board of Directors</a>
+              </div>
+              <div class="col-md-3">
+                <h6 class="fw-bold border-bottom border-danger">Services</h6>
+                <a class="dropdown-item" href="#">OMAC Logistics</a>
+                <a class="dropdown-item" href="#">OMAC Flight</a>
+              </div>
+            </div>
+          </div>
+        </li>
+
+        <!-- Quick Service -->
+       <li class="nav-item dropdown">
+  <!-- Toggle -->
+  <a href="#" 
+     class="nav-link d-flex align-items-center quick-search-toggle" 
+     data-bs-toggle="dropdown" 
+     role="button" 
+     aria-expanded="false">
+    <i class="fas fa-search me-2 text-dark"></i>
+    <i class="fas fa-bars me-2 text-danger"></i>
+    <span class="fw-bold text-danger">QUICK SERVICE</span>
+  </a>
+
+  <!-- Dropdown -->
+  <div class="dropdown-menu dropdown-menu-end p-3 shadow-lg rounded-3 quick-search-menu bg-danger text-white" style="min-width: 280px;">
+    
+    <!-- Tracking Form -->
+    <div class="mb-4">
+      <h6 class="text-uppercase text-white fw-semibold mb-2 small">Track Domestic Shipments</h6>
+      <form class="d-flex flex-column gap-2" action="" method="GET">
+        <input 
+          type="text" 
+          class="form-control form-control-sm" 
+          placeholder="Enter tracking number" 
+          name="tracking_no" 
+          required
+        >
+        <button type="submit" class="btn btn-dark btn-sm w-100">
+          <i class="fas fa-search me-1"></i> Track
+        </button>
+      </form>
+    </div>
+
+    <!-- Quick Links -->
+    <ul class="list-unstyled mb-3">
+      {% if session.get('user_id') %}
+        <li><a class="dropdown-item text-white" href="/dashboard/"><i class="fas fa-tachometer-alt me-2"></i> Dashboard</a></li>
+      {% endif %}
+      <li><a class="dropdown-item text-white" href="#"><i class="fas fa-globe me-2"></i> Track International</a></li>
+      <li><a class="dropdown-item text-white" href="/book-shipment/"><i class="fas fa-truck me-2"></i> Ship Now</a></li>
+      <li><a class="dropdown-item text-white" href="#"><i class="fas fa-envelope me-2"></i> Contact Us</a></li>
+    </ul>
+
+    <!-- Auth Buttons -->
+    {% if session.get('user_id')==None %}
+      <div class="d-flex flex-column gap-2">
+        <a href="{{ url_for('auth') }}" class="btn btn-light btn-sm fw-bold w-100">LOGIN</a>
+        <a href="{{ url_for('auth') }}" class="btn btn-outline-light btn-sm fw-bold w-100">OPEN ACCOUNT</a>
+      </div>
+    {% endif %}
+  </div>
+</li>
+
+
+      </ul>
+    </div>
+  </div>
+</header>
+<div class="alert shadow-sm border-0 mb-4 m-3" role="alert" 
+     style="background: linear-gradient(135deg, #fff3cd, #ffeeba); 
+            border-left: 8px solid #e74c3c; 
+            border-radius: 12px; 
+            color: #5a3e00; 
+            font-size: 15px;">
+
+  <div class="d-flex align-items-start">
+    <!-- Icon -->
+    <div class="me-3">
+      <i class="fas fa-exclamation-triangle" 
+         style="color:#e74c3c; font-size:28px;"></i>
+    </div>
+
+    <!-- Text -->
+    <div>
+      <h5 class="fw-bold mb-2" style="color:#b33a00;">
+        🚨 Important Notice for Frontdesk Staff
+      </h5>
+      <p class="mb-2">
+        <strong class="text-danger">Do <u>NOT</u> add/register a shipment until:</strong>
+      </p>
+      <ul class="mb-2 ps-3" style="list-style:none;">
+        <li class="mb-1">📦 The package has been <b>confirmed and handed over</b></li>
+        <li>💰 Payment has been <b>fully received</b></li>
+      </ul>
+      <p class="small text-muted mb-0">
+        ⚠️ Failure to follow this may cause tracking & delivery errors.
+      </p>
+    </div>
+  </div>
+</div>
+
+
+
+
+
+
+
+<script src="/static/bootstrap/js/bootstrap.bundle.js"></script>
+</body>
+</html>  

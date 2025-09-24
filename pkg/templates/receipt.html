@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Receipt - {{ shipment.tracking_no }}</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f9f9fb;
+      color: #333;
+    }
+
+    .receipt-container {
+      max-width: 800px;
+      margin: 30px auto;
+      background: #fff;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .header {
+      text-align: center;
+      border-bottom: 3px solid #d32f2f;
+      padding-bottom: 20px;
+      margin-bottom: 30px;
+    }
+
+    .header img {
+      max-width: 100px;
+      margin-bottom: 10px;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 26px;
+      color: #d32f2f;
+      letter-spacing: 1px;
+    }
+
+    .header p {
+      margin: 5px 0 0;
+      font-size: 14px;
+      color: #777;
+    }
+
+    .section {
+      margin-bottom: 25px;
+    }
+
+    .section h3 {
+      font-size: 18px;
+      margin-bottom: 10px;
+      padding-bottom: 5px;
+      border-bottom: 2px solid #eee;
+      color: #444;
+    }
+
+    .info p {
+      margin: 4px 0;
+      font-size: 14px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    th {
+      background: #d32f2f;
+      color: #fff;
+      text-align: left;
+      padding: 10px;
+      font-size: 14px;
+    }
+
+    td {
+      border: 1px solid #eee;
+      padding: 10px;
+      font-size: 14px;
+    }
+
+    tr:nth-child(even) {
+      background: #fafafa;
+    }
+
+    .highlight {
+      font-weight: bold;
+      color: #d32f2f;
+    }
+    .status{
+      font-weight: bold;
+      color: blue;
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 40px;
+      font-size: 12px;
+      color: #666;
+    }
+
+    .footer p {
+      margin: 4px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="receipt-container">
+    <div class="header">
+      <img src="file:///{{ logo_path }}" alt="Company Logo">
+      <h1>OMAK MULTI CONCEPT LTD</h1>
+      <p>📦 Official Shipment Receipt</p>
+    </div>
+
+    <div class="section">
+      <h3>Tracking Info</h3>
+      <div class="info">
+        <p><b>Tracking No:</b> <span class="highlight">{{ shipment.tracking_no }}</span></p>
+        <p><b>Status:</b> <span class="status"> {{ shipment.current_status }}</span></p>
+        <p><b>Date:</b> {{ shipment.created_at.strftime('%d %b %Y') }}</p>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>Sender Information</h3>
+      <div class="info">
+        <p><b>Name:</b> {{ shipment.sender_name }}</p>
+        <p><b>Phone:</b> {{ shipment.sender_phone }}</p>
+        <p><b>Email:</b> {{ shipment.sender_email }}</p>
+        <p><b>Address:</b> {{ shipment.sender_address }}</p>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>Receiver Information</h3>
+      <div class="info">
+        <p><b>Name:</b> {{ shipment.receiver_name }}</p>
+        <p><b>Phone:</b> {{ shipment.receiver_phone }}</p>
+        <p><b>Email:</b> {{ shipment.receiver_email }}</p>
+        <p><b>Address:</b> {{ shipment.receiver_address }}</p>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>Package Details</h3>
+      <table>
+        <tr>
+          <th>Type</th>
+          <th>Weight</th>
+          <th>Expected Package Registration Date</th>
+          <th>Notes</th>
+        </tr>
+        <tr>
+          <td>{{ shipment.package_type }}</td>
+          <td>{{ shipment.weight }} kg</td>
+          <td>{{ shipment.pickup_date }}</td>
+          <td>{{ shipment.notes or "None" }}</td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="footer">
+      <p>✨ Thank you for choosing <b>OMAK MULTI CONCEPT LTD</b>.</p>
+      <p>📧 info@omaklogistics.com | ☎ +234 806 936 1287</p>
+    </div>
+  </div>
+</body>
+</html>

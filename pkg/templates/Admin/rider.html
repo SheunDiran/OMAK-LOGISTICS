@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Rider Dashboard | OMAK Logistics</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <div class="container-fluid">
+      <a class="navbar-brand fw-bold" href="#">🚴 OMAK Rider</a>
+      <div class="d-flex">
+        <span class="text-white me-3">Hi, {{ user.fullname }}</span>
+        <a href="{{ url_for('rider_logout') }}" class="btn btn-outline-light btn-sm">Logout</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container my-4">
+    <div class="row g-4">
+     
+      <!-- GPS Tracking -->
+      <div class="mb-3">
+        <label class="form-label fw-bold">GPS Tracking:</label>
+        <button id="gpsToggleBtn" class="btn btn-outline-primary btn-sm">Turn On</button>
+        <span id="gpsStatus" class="ms-2 text-muted">OFF</span>
+        <p class="text-danger small">⚠️ Do not turn off location until delivery is completed.</p>
+      </div>
+    
+
+      <!-- Rider Profile -->
+      <div class="col-md-4">
+        <div class="card shadow-sm">
+          <div class="card-body text-center">
+            <h5 class="card-title">👤 Rider Profile</h5>
+            <p class="mb-1"><b>Name:</b> {{ user.fullname }}</p>
+            <p class="mb-1"><b>Email:</b> {{ user.email }}</p>
+            <p class="mb-1"><b>Phone:</b> {{ user.phone }}</p>
+            <p class="mb-1"><b>Username:</b> {{ user.username }}</p>
+            <span class="badge bg-success">Active Rider</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Deliveries Table -->
+      <div class="table-responsive">
+        <table class="table table-bordered table-striped">
+          <thead class="table-primary">
+            <tr>
+              <th>#</th>
+              <th>Package</th>
+              <th>Pickup</th>
+              <th>Destination</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for d in deliveries %}
+            <tr>
+              <td>{{ loop.index }}</td>
+              <td>{{ d.package_type }}</td>
+              <td>{{ d.sender_address }}</td>
+              <td>{{ d.receiver_address }}</td>
+              <td>
+                <span class="badge 
+                  {% if d.current_status == 'Draft' %}bg-secondary
+                  {% elif d.current_status == 'Pending' %}bg-warning
+                  {% elif d.current_status == 'Registered' %}bg-info
+                  {% elif d.current_status == 'Assigned' %}bg-primary
+                  {% elif d.current_status == 'Out for Delivery' %}bg-info
+                  {% elif d.current_status == 'Delivered' %}bg-success
+                  {% else %}bg-secondary{% endif %}">
+                  {{ d.current_status }}
+                </span>
+              </td>
+              <td>
+                <div class="btn-group" role="group">
+                  {% if d.current_status == 'Assigned' %}
+                  <button class="btn btn-success btn-sm acceptBtn" 
+                          data-shipment-id="{{ d.id }}"
+                          data-sender="{{ d.sender_address }}"
+                          data-receiver="{{ d.receiver_address }}">
+                    ✅ Accept
+                  </button>
+                  {% elif d.current_status == 'Out for Delivery' %}
+                  <!-- OTP Section -->
+                  <div id="otpSection{{ d.id }}">
+                    <input type="text" id="otpInput{{ d.id }}" placeholder="Enter delivery code" class="form-control form-control-sm mb-1">
+                    <button class="btn btn-primary btn-sm" onclick="confirmDelivery({{ d.id }})">
+                      Confirm Delivery
+                    </button>
+                  </div>
+                  {% endif %}
+                  <button class="btn btn-sm btn-outline-dark" data-bs-toggle="modal" data-bs-target="#viewDelivery{{ d.id }}">
+                    🔍 View Details
+                  </button>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Delivery Modals -->
+      {% for d in deliveries %}
+      <div class="modal fade" id="viewDelivery{{ d.id }}" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+          <div class="modal-content">
+            <div class="modal-header bg-dark text-white">
+              <h5 class="modal-title">📦 Shipment #{{ d.id }} Details</h5>
+              <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+              <h6 class="text-danger">Sender Information</h6>
+              <p>
+                <b>Name:</b> {{ d.sender_name }}<br>
+                <b>Phone:</b> {{ d.sender_phone }}<br>
+                <b>Email:</b> {{ d.sender_email }}<br>
+                <b>Address:</b> {{ d.sender_address }}
+              </p>
+              <h6 class="text-danger">Receiver Information</h6>
+              <p>
+                <b>Name:</b> {{ d.receiver_name }}<br>
+                <b>Phone:</b> {{ d.receiver_phone }}<br>
+                <b>Email:</b> {{ d.receiver_email or '-' }}<br>
+                <b>Address:</b> {{ d.receiver_address }}
+              </p>
+              <h6 class="text-danger">Package Information</h6>
+              <p>
+                <b>Type:</b> {{ d.package_type }}<br>
+                <b>Weight:</b> {{ d.weight }} kg<br>
+                <b>Pickup Date:</b> {{ d.pickup_date.strftime("%d %b %Y") }}<br>
+                {% if d.package_image %}
+                <img src="{{ url_for('static', filename=d.package_image) }}" alt="Package Image" class="img-fluid mt-2">
+                {% endif %}
+              </p>
+              <h6 class="text-danger">Tracking & Status</h6>
+              <p>
+                <b>Tracking No:</b> {{ d.tracking_no or '-' }}<br>
+                <b>Status:</b> {{ d.current_status }}
+              </p>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+
+    </div>
+  </div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+
+
+<script>
+let watchIdMap = {}; // To track GPS per shipment
+
+// Start GPS Tracking for a shipment
+function startGPSTracking(shipmentId) {
+    if (!navigator.geolocation) return alert("⚠️ GPS not supported");
+
+    // Avoid multiple watches for the same shipment
+    if (watchIdMap[shipmentId]) return;
+
+    watchIdMap[shipmentId] = navigator.geolocation.watchPosition(
+        (position) => {
+            console.log(`Shipment ${shipmentId} GPS:`, position.coords.latitude, position.coords.longitude);
+
+            fetch("/rider/location/", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    latitude: position.coords.latitude,
+                    longitude: position.coords.longitude,
+                    shipment_id: shipmentId
+                })
+            });
+        },
+        (error) => alert("⚠️ GPS is required. Please allow location access."),
+        { enableHighAccuracy: true, maximumAge: 0, timeout: 5000 }
+    );
+}
+
+// Stop GPS tracking for a shipment
+function stopGPSTracking(shipmentId) {
+    if (watchIdMap[shipmentId]) {
+        navigator.geolocation.clearWatch(watchIdMap[shipmentId]);
+        delete watchIdMap[shipmentId];
+    }
+}
+
+// Accept Delivery with GPS confirmation
+document.querySelectorAll(".acceptBtn").forEach(btn => {
+    btn.addEventListener("click", () => {
+        const shipmentId = btn.dataset.shipmentId;
+
+        if (!navigator.geolocation) return alert("⚠️ GPS not supported");
+
+        // Disable the button immediately to prevent double clicks
+        btn.disabled = true;
+
+        // Get first GPS coordinate
+        navigator.geolocation.getCurrentPosition(
+            (position) => {
+                // Send first GPS to backend
+                fetch("/rider/location/", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        latitude: position.coords.latitude,
+                        longitude: position.coords.longitude,
+                        shipment_id: shipmentId
+                    })
+                }).then(() => {
+                    // Accept delivery after first GPS
+                    fetch(`/rider/accept/${shipmentId}`, { method: "POST" })
+                        .then(res => res.text())
+                        .then(() => {
+                            alert("✅ Delivery accepted. Status updated to Out for Delivery.");
+
+                            // Start continuous tracking
+                            startGPSTracking(shipmentId);
+
+                            // Reload to update table
+                            location.reload();
+                        });
+                });
+            },
+            (error) => {
+                btn.disabled = false; // re-enable if GPS denied
+                alert("⚠️ GPS is required to accept delivery. Please allow location access.");
+            },
+            { enableHighAccuracy: true, maximumAge: 0, timeout: 5000 }
+        );
+    });
+});
+
+// Confirm Delivery via OTP
+function confirmDelivery(shipmentId) {
+    const otp = document.getElementById(`otpInput${shipmentId}`).value;
+
+    if (!otp) return alert("⚠️ Please enter the delivery code.");
+
+    fetch(`/rider/confirm_delivery/${shipmentId}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ otp_code: otp })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if(data.status === "success"){
+            alert("✅ Delivery confirmed!");
+            stopGPSTracking(shipmentId); // Stop GPS after delivery
+            location.reload();
+        } else {
+            alert("❌ " + data.message);
+        }
+    });
+}
+</script>
+
+
+</body>
+</html>

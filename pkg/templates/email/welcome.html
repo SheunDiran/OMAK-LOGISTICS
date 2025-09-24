@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Welcome to Omak Logistics</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f7f9fc;
+      margin: 0;
+      padding: 0;
+      color: #333;
+    }
+    .container {
+      max-width: 650px;
+      margin: 30px auto;
+      background: #ffffff;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+    }
+    .header {
+      background: linear-gradient(135deg, #007BFF, #00B894);
+      color: #fff;
+      padding: 40px 20px;
+      text-align: center;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 28px;
+    }
+    .content {
+      padding: 35px 25px;
+      text-align: center;
+    }
+    .content h2 {
+      color: #222;
+      margin-bottom: 15px;
+    }
+    .content p {
+      font-size: 15px;
+      color: #555;
+      line-height: 1.7;
+      margin: 10px 0;
+    }
+    .btn {
+      display: inline-block;
+      margin: 15px 8px;
+      padding: 12px 30px;
+      background: #007BFF;
+      color: #fff !important;
+      border-radius: 30px;
+      text-decoration: none;
+      font-weight: 600;
+      transition: all 0.3s ease-in-out;
+    }
+    .btn:hover {
+      background: #0056b3;
+    }
+    .btn-secondary {
+      background: #00B894;
+    }
+    .btn-secondary:hover {
+      background: #008f6b;
+    }
+    .features {
+      margin: 30px 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-around;
+      text-align: center;
+    }
+    .feature {
+      width: 45%;
+      margin-bottom: 20px;
+    }
+    .feature h3 {
+      font-size: 18px;
+      color: #007BFF;
+      margin-bottom: 8px;
+    }
+    .footer {
+      background: #f1f1f1;
+      text-align: center;
+      padding: 18px;
+      font-size: 13px;
+      color: #777;
+    }
+    @media (max-width: 600px) {
+      .features { flex-direction: column; }
+      .feature { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- HEADER -->
+    <div class="header">
+      <h1>🚚 Welcome to Omak Logistics!</h1>
+      <p style="margin-top: 10px;">Fast • Reliable • Nationwide</p>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="content">
+      <h2>Hello {{ fullname }},</h2>
+      <p>
+        Thank you for choosing <strong>Omak Logistics</strong>.<br>
+        We’re excited to help you ship and <strong>track</strong> your packages easily and securely.
+      </p>
+
+      <div class="features">
+        <div class="feature">
+          <h3>📦 Easy Shipping</h3>
+          <p>Book shipments in just a few clicks — anytime, anywhere.</p>
+        </div>
+        <div class="feature">
+          <h3>🔍 Real-Time Tracking</h3>
+          <p>Stay updated on your delivery journey with live tracking.</p>
+        </div>
+      </div>
+
+      <p>
+        Ready to get started? Book your first shipment today and enjoy stress-free delivery!
+      </p>
+
+      <a href="{{ url_for('dashboard', _external=True) }}" class="btn">Go to Dashboard</a>
+      <a href="https://wa.me/?text=Join%20me%20on%20Omak%20Logistics!%20Fast%20and%20reliable%20shipping.%20Sign%20up%20here:%20{{ url_for('auth', _external=True) }}" class="btn btn-secondary">📤 Share with Friends</a>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer">
+      © {{ year }} Omak Logistics. All rights reserved.<br>
+      <em>Your trusted logistics partner in Nigeria.</em>
+    </div>
+  </div>
+</body>
+</html>

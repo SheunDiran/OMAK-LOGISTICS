@@ -1,0 +1,457 @@
+{%include 'User/header.html'%}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>OMAK Logistics — OMAK Multi Concept LTD</title>
+  <meta name="description" content="OMAK Logistics — Intercontinental & Interstate Logistics, Cargo & State Riders Delivery" />
+ <style>
+  /* Footer Menu */
+.footer-menu {
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  background-color: #111;
+  flex-wrap: wrap;
+}
+.menu-item {
+  flex: 1;
+  text-align: center;
+  padding: 15px 10px;
+  text-decoration: none;
+  color: #fff;
+  transition: all 0.3s ease;
+  min-width: 100px;
+}
+.menu-item i {
+  font-size: 20px;
+  color: red;
+  display: block;
+  margin-bottom: 8px;
+}
+.menu-item span {
+  font-size: 14px;
+  display: block;
+}
+.menu-item:hover {
+  background-color: #fff;
+  color: red;
+}
+.menu-item:hover i {
+  color: red;
+}
+.menu-item.active {
+  background-color: red;
+  color: #fff;
+}
+.menu-item.active i {
+  color: #fff;
+}
+
+/* Base Reset */
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  background: var(--bg);
+  color: #082027;
+}
+a { color: inherit; text-decoration: none; }
+.card-body {
+  padding: 12px 14px; /* less padding */
+}
+
+.card-title {
+  font-size: 1rem; /* smaller title */
+  margin-bottom: 6px;
+}
+
+.card-text {
+  font-size: 0.85rem; /* smaller description */
+  line-height: 1.3;
+}
+.card-img-top {
+  height: 150px;   /* fixed image height */
+  object-fit: cover;
+}
+
+/* Navigation */
+header.nav {
+  background: #fff;
+  padding: 18px 18px;
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  backdrop-filter: blur(6px);
+}
+.nav-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.nav-links {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+.nav-links a {
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.nav-links a.cta {
+  background: var(--brand);
+  color: #fff;
+}
+
+/* Layout & Containers */
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+section {
+  padding: 28px 0;
+}
+
+/* Hero */
+.hero {
+  display: grid;
+  grid-template-columns: 1fr 420px;
+  gap: 26px;
+  align-items: start;
+  padding: 48px 0;
+}
+.hero-card {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: var(--shadow);
+  border: 1px solid #e6f0ec;
+}
+h1 {
+  font-size: 2.1rem;
+  margin: 0 0 8px;
+}
+p.lead {
+  color: var(--muted);
+  margin: 0 0 16px;
+}
+
+/* Forms & Buttons */
+.track-inline {
+  display: flex;
+  gap: 10px;
+}
+.input {
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid #e6f0ec;
+  outline: none;
+  font-size: 15px;
+}
+
+/* Cards & Grids */
+.actions-grid { display: flex; gap: 12px; flex-wrap: wrap; }
+.action-card {
+  background: var(--card);
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid #e6f0ec;
+  min-width: 170px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: var(--shadow);
+}
+.grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
+.services { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; padding: 28px 0; }
+.service {
+  background: var(--card);
+  padding: 18px;
+  border-radius: 12px;
+  border: 1px solid #e6f0ec;
+  box-shadow: var(--shadow);
+}
+.subtle { color: var(--muted); font-size: 0.98rem; }
+
+/* Footer */
+footer {
+  background: #02221a;
+  color: #bfead0;
+  padding: 30px 20px;
+  border-top: 1px solid rgba(255,255,255,0.06);
+}
+
+/* Responsive */
+@media (max-width: 1000px) {
+  .hero { grid-template-columns: 1fr; }
+  .grid-3 { grid-template-columns: 1fr 1fr; }
+  .nav-links { display: none; }
+}
+@media (max-width: 640px) {
+  .services { grid-template-columns: 1fr; }
+  .grid-3 { grid-template-columns: 1fr; }
+}
+
+/* Carousel */
+.carousel {
+  position: relative;
+  overflow: hidden;
+  height: 500px;
+}
+.carousel-slide {
+  position: absolute;
+  top: 0;
+  left: 100%;
+  width: 100%;
+  height: 100%;
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  transition: left 0.8s ease-in-out;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding-left: 80px;
+}
+.carousel-slide.active { left: 0; }
+.carousel-slide.prev { left: -100%; }
+.carousel-slide::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.7);
+}
+.carousel-overlay {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  justify-content: flex-end;
+  padding: 40px;
+  text-align: right;
+  color: #fff;
+}
+.carousel-overlay .content {
+  max-width: 500px;
+}
+.carousel-overlay h2 {
+  font-size: 2.5rem;
+  font-weight: bold;
+}
+.carousel-overlay p {
+  font-size: 1.2rem;
+  margin-top: 10px;
+}
+.carousel-controls {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+}
+.carousel-controls button {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255,255,255,0.6);
+  cursor: pointer;
+  transition: background 0.3s;
+}
+.carousel-controls button.active {
+  background: var(--accent);
+}
+.carousel-item img {
+  object-fit: cover;
+  height: 500px;
+  width: 100%;
+  border-radius: 10px;
+}
+.carousel-control-prev,
+.carousel-control-next {
+  width: 5%;
+}
+.carousel-control-prev-icon,
+.carousel-control-next-icon {
+  background-size: 100% 100%;
+  filter: invert(1);
+}
+ .hero {
+      background: url('/static/images/interstate.jpg') center/cover no-repeat;
+      color: #fff;
+      padding: 20px 20px;
+      position: relative;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+    }
+    .hero > * { position: relative; z-index: 2; }
+
+    .stats-box {
+      background: #f8f9fa;
+      border-radius: 10px;
+      padding: 30px;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .divider {
+      width: 80px;
+      height: 3px;
+      background: red;
+      margin: 10px auto 20px;
+    }
+
+    .competency-icon {
+      font-size: 2rem;
+      color: red;
+      margin-bottom: 10px;
+    }
+
+    .values .icon {
+      font-size: 2rem;
+      color: red;
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    
+    .text{
+      font-family:'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif;
+    }
+
+  .service-card {
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+  .service-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0px 8px 20px rgba(0,0,0,0.15);
+  }
+
+ </style>
+</head>
+
+<body>
+
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="inner">
+      <h1>Our Services</h1>
+      <p class="lead tagline">Home|Our Services</p>
+    </div>
+  </section>
+
+  <!-- services.html -->
+<div class="container py-5">
+  
+  <p class="text-center mb-5 text-muted">
+    We provide a wide range of logistics solutions across states, borders, and continents. 
+    Explore our services below.
+  </p>
+
+  <div class="row g-4">
+    <!-- Service 1 -->
+    <div class="col-md-6 col-lg-3">
+      <div class="card shadow-sm border-0 service-card">
+        <img src="/static/images/state.jpg" class="card-img-top" alt="State Riders Delivery">
+        <div class="card-body">
+          <h5 class="card-title fw-bold">State Riders Delivery</h5>
+          <p class="card-text text-muted">
+            Fast, reliable deliveries within your state using professional riders who 
+            guarantee timely drop-offs.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Service 2 -->
+    <div class="col-md-6 col-lg-3">
+      <div class="card h-100 shadow-sm border-0 service-card">
+        <img src="/static/images/interstate.jpg" class="card-img-top" alt="Interstate Logistics">
+        <div class="card-body">
+          <h5 class="card-title fw-bold">Interstate Logistics</h5>
+          <p class="card-text text-muted">
+            Seamless cargo movement between states with trusted routes and secure handling.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Service 3 -->
+    <div class="col-md-6 col-lg-3">
+      <div class="card h-100 shadow-sm border-0 service-card">
+        <img src="/static/images/intercontinental.jpeg" class="card-img-top" alt="Intercontinental Logistics">
+        <div class="card-body">
+          <h5 class="card-title fw-bold">Intercontinental Logistics</h5>
+          <p class="card-text text-muted">
+            Connecting businesses globally through efficient shipping and international partnerships.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Service 4 -->
+    <div class="col-md-6 col-lg-3">
+      <div class="card h-100 shadow-sm border-0 service-card">
+        <img src="/static/images/cargo.jpg" class="card-img-top" alt="Cargo Delivery">
+        <div class="card-body">
+          <h5 class="card-title fw-bold">Cargo Delivery</h5>
+          <p class="card-text text-muted">
+            Heavy-duty cargo solutions tailored to bulk shipments with door-to-door tracking.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+ 
+{% include 'User/footer.html' %}
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Animated Counter Script -->
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const counters = document.querySelectorAll('.counter');
+  const speed = 200; // Lower = faster
+
+  counters.forEach(counter => {
+    const updateCount = () => {
+      const target = +counter.getAttribute('data-target');
+      const count = +counter.innerText;
+      const increment = target / speed;
+
+      if (count < target) {
+        counter.innerText = Math.ceil(count + increment);
+        setTimeout(updateCount, 20);
+      } else {
+        counter.innerText = target.toLocaleString();
+      }
+    };
+    updateCount();
+  });
+});
+</script>
+</body>
+</html>
+
+
+
+
+
+
+

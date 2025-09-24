@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Frontdesk Dashboard | OMAK Logistics</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+  <style>
+    .fixed-bottom-end {
+  position: fixed;
+  bottom: 20px; /* distance from bottom */
+  right: 20px;  /* distance from right */
+  z-index: 1050; /* ensures it’s above other elements */
+}
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #f5f6fa;
+      color: #333;
+    }
+
+    /* Navbar */
+    .navbar {
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      border-radius: 10px;
+    }
+    .navbar-brand {
+      font-size: 1.5rem;
+    }
+    .btn-sm {
+      font-size: 0.85rem;
+      padding: 0.25rem 0.5rem;
+    }
+
+    /* Card */
+    .card {
+      border-radius: 12px;
+    }
+    .card-body {
+      padding: 1.5rem;
+    }
+
+    /* Table */
+    .table-hover tbody tr:hover {
+      background-color: rgba(255,0,0,0.05);
+    }
+    .badge {
+      font-size: 0.85rem;
+      padding: 0.4em 0.75em;
+      border-radius: 12px;
+    }
+
+    /* Modal */
+    .modal-header {
+      border-bottom: none;
+    }
+    .modal-footer {
+      border-top: none;
+    }
+    .modal-title {
+      font-weight: 600;
+    }
+
+    /* Buttons */
+    .btn-danger, .btn-outline-danger {
+      border-radius: 6px;
+    }
+    .btn-light {
+      border-radius: 6px;
+    }
+    .btn:hover {
+      transform: translateY(-1px);
+      transition: all 0.2s ease-in-out;
+    }
+  </style>
+</head>
+<body>
+
+<div class=" my-5">
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-danger mb-4">
+    <div class="container-fluid">
+      <a class="navbar-brand fw-bold" href="#">📋 OMAK Frontdesk</a>
+      
+    </div>
+  </nav>
+
+  <!-- Bottom-right fixed buttons -->
+<div class=" p-3 me-5 bg-danger text-danger text-center">
+     <a href="{{ url_for('frontdesk_book_shipment') }}" class="btn btn-light btn-sm me-2">
+          ➕ New Shipment
+        </a>
+        <button class="btn btn-outline-light btn-sm me-2" data-bs-toggle="modal" data-bs-target="#addCustomerModal">
+          👤 Add Customer
+        </button>
+  <a href="{{ url_for('frontdesk_senders') }}" class="btn btn-outline-light btn-sm me-2">
+    👥 View Senders
+  </a>
+   <a href="{{ url_for('rider_register') }}" class="btn btn-light btn-sm me-2">
+    🚴 Rider
+  </a>
+
+  <a href="{{ url_for('frontdesk_logout') }}" class="btn btn-outline-light btn-sm me-2">
+    <i class="bi bi-box-arrow-right"></i> Logout
+  </a>
+ 
+</div>
+
+  <!-- Shipments Table -->
+  <div class="card shadow-sm border-0">
+    <div class="card-body">
+      {% if shipments %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead class="table-dark">
+            <tr>
+              <th>ID</th>
+              <th>Sender</th>
+              <th>Receiver</th>
+              <th>Status</th>
+              <th>Tracking No</th>
+              <th>Created</th>
+              <th>Actions</th>
+              <th>Receipt</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in shipments %}
+            <tr>
+              <td><b>#{{ s.id }}</b></td>
+              <td>
+                <span class="fw-semibold">{{ s.sender_name }}</span><br>
+                <small class="text-muted">{{ s.sender_phone }}</small>
+              </td>
+              <td>
+                <span class="fw-semibold">{{ s.receiver_name }}</span><br>
+                <small class="text-muted">{{ s.receiver_phone }}</small>
+              </td>
+              <td>
+                <span class="badge 
+                  {% if s.current_status == 'Pending' %} bg-secondary
+                  {% elif s.current_status == 'Registered' %} bg-success
+                  {% elif s.current_status == 'Assigned' %} bg-info text-dark
+                  {% elif s.current_status == 'Out for Delivery' %} bg-warning text-dark
+                  {% elif s.current_status == 'Delivered' %} bg-primary
+                  {% else %} bg-dark {% endif %}">
+                  {{ s.current_status }}
+                </span>
+              </td>
+              <td>
+                {% if s.tracking_no %}
+                  <code class="text-success">{{ s.tracking_no }}</code>
+                {% else %}
+                  <span class="text-muted">-</span>
+                {% endif %}
+              </td>
+              <td>{{ s.created_at.strftime("%d %b %Y %H:%M") }}</td>
+              <td>
+                <div class="btn-group" role="group">
+                  {% if s.current_status == 'Pending' %}
+                  <form method="POST" action="{{ url_for('register_shipment', shipment_id=s.id) }}">
+                    <button type="submit" class="btn btn-sm btn-success" onclick="return confirm('Register this shipment?')">
+                      📦 Register
+                    </button>
+                  </form>
+                  {% elif s.current_status == 'Registered' %}
+                  <button class="btn btn-sm btn-outline-success" data-bs-toggle="modal" data-bs-target="#assignRider{{ s.id }}">
+                    🚚 Assign Rider
+                  </button>
+                  {% endif %}
+                  <button class="btn btn-sm btn-outline-dark" data-bs-toggle="modal" data-bs-target="#viewShipment{{ s.id }}">
+                    🔍 View
+                  </button>
+                </div>
+              </td>
+              <td>
+                <a href="{{ url_for('generate_receipt', shipment_id=s.id) }}" class="btn btn-sm btn-danger" target="_blank">
+                  🖨️ Print
+                </a>
+              </td>
+            </tr>
+
+            <!-- View Shipment Modal -->
+            <div class="modal fade" id="viewShipment{{ s.id }}" tabindex="-1" aria-hidden="true">
+              <div class="modal-dialog modal-lg modal-dialog-centered">
+                <div class="modal-content">
+                  <div class="modal-header bg-dark text-white">
+                    <h5 class="modal-title">📦 Shipment #{{ s.id }} Details</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                  </div>
+                  <div class="modal-body">
+                    <h6 class="text-danger">Sender Information</h6>
+                    <p>
+                      <b>Name:</b> {{ s.sender_name }}<br>
+                      <b>Phone:</b> {{ s.sender_phone }}<br>
+                      <b>Email:</b> {{ s.sender_email or '-' }}<br>
+                      <b>Address:</b> {{ s.sender_address or '-' }}
+                    </p>
+                    <h6 class="text-danger">Receiver Information</h6>
+                    <p>
+                      <b>Name:</b> {{ s.receiver_name }}<br>
+                      <b>Phone:</b> {{ s.receiver_phone }}<br>
+                      <b>Email:</b> {{ s.receiver_email or '-' }}<br>
+                      <b>Address:</b> {{ s.receiver_address or '-' }}
+                    </p>
+                    <h6 class="text-danger">Package Information</h6>
+                    <p>
+                      <b>Status:</b> {{ s.current_status }}<br>
+                      <b>Tracking No:</b> {{ s.tracking_no or '-' }}<br>
+                      <b>Created:</b> {{ s.created_at.strftime("%d %b %Y %H:%M") }}
+                    </p>
+                    <h6 class="text-danger">Rider Assignment</h6>
+                    <p>
+                      {% if s.rider %}
+                        <b>Assigned To:</b> {{ s.rider.fullname }} ({{ s.rider.phone }})
+                      {% else %}
+                        <span class="text-muted">No rider assigned yet.</span>
+                      {% endif %}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+        <!-- Assign Rider Modal -->
+<div class="modal fade" id="assignRider{{ s.id }}" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-md modal-dialog-centered">
+    <div class="modal-content">
+      <form method="POST" action="{{ url_for('assign_rider', shipment_id=s.id) }}">
+        <div class="modal-header bg-success text-white">
+          <h5 class="modal-title">🚚 Assign Rider</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <label class="form-label">Select Rider</label>
+          <select name="rider_id" class="form-select" required>
+            {% for r in riders %}
+              {% if r.role == 'rider' %}
+                <option value="{{ r.id }}">{{ r.fullname }} ({{ r.phone }})</option>
+              {% endif %}
+            {% endfor %}
+          </select>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-success">✅ Assign</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="text-muted text-center">No shipments found.</p>
+      {% endif %}
+    </div>
+  </div>
+  
+</div>
+
+<!-- Add Customer Modal -->
+<div class="modal fade" id="addCustomerModal" tabindex="-1" aria-labelledby="addCustomerModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <form method="POST" action="{{ url_for('frontdesk_create_customer') }}">
+        <div class="modal-header bg-danger text-white">
+          <h5 class="modal-title" id="addCustomerModalLabel">➕ Create New Customer</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row text-danger">
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Full Name</label>
+              <input type="text" name="fullname" class="form-control" required>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Email</label>
+              <input type="email" name="email" class="form-control">
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Phone</label>
+              <input type="number" name="phone" class="form-control" required>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Address</label>
+              <input type="text" name="address" class="form-control">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">❌ Cancel</button>
+          <button type="submit" class="btn btn-danger">💾 Save Customer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+{% include "User/footer.html" %}
+</body>
+</html>

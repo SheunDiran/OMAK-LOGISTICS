@@ -1,0 +1,48 @@
+{% include "Admin/base_layout.html" %}
+
+<div class="container my-5">
+  <h2 class="fw-bold text-danger mb-4">👤 All Senders (Users + Customers)</h2>
+
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead class="table-dark">
+        <tr>
+          <th>ID</th>
+          <th>Name</th>
+          <th>Phone</th>
+          <th>Email</th>
+          <th>Address</th>
+          <th>Type</th>
+          <th>Created</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td>#U{{ u.id }}</td>
+          <td>{{ u.fullname }}</td>
+          <td>{{ u.phone }}</td>
+          <td>{{ u.email }}</td>
+          <td>{{ u.address }}</td>
+          <td><span class="badge bg-primary">User</span></td>
+          <td>{{ u.created_at.strftime("%d %b %Y %H:%M") if u.created_at else "-" }}</td>
+        </tr>
+        {% endfor %}
+
+        {% for c in customers %}
+        <tr>
+          <td>#C{{ c.id }}</td>
+          <td>{{ c.fullname }}</td>
+          <td>{{ c.phone }}</td>
+          <td>{{ c.email }}</td>
+          <td>{{ c.address }}</td>
+          <td><span class="badge bg-warning text-dark">Customer</span></td>
+          <td>{{ c.created_at.strftime("%d %b %Y %H:%M") if c.created_at else "-" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% include "User/footer.html" %}

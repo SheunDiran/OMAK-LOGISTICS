@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Track Shipment</title>
+
+  <!-- Bootstrap + FontAwesome -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+
+  <style>
+    :root {
+      --done: #28a745;    /* green */
+      --active: #0d6efd;  /* blue */
+      --pending: #dee2e6; /* grey */
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #f8f9fb;
+    }
+
+    /* Hero section */
+    .hero {
+      background: linear-gradient(135deg, #0d6efd, #3f79ff);
+      color: white;
+      padding: 50px 20px;
+      text-align: center;
+      border-radius: 0 0 20px 20px;
+      margin-bottom: 40px;
+    }
+    .hero h1 { font-weight: 700; margin-bottom: 10px; }
+    .hero p { opacity: 0.9; }
+
+    .tracking-form {
+      max-width: 600px;
+      margin: 20px auto;
+    }
+
+    /* Status card */
+    .status-card {
+      max-width: 900px;
+      margin: 0 auto 30px;
+      padding: 20px;
+      border-radius: 12px;
+      background: #fff;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+    }
+
+    /* Timeline */
+    .timeline {
+      display: flex;
+      justify-content: space-between;
+      margin: 40px auto;
+      max-width: 850px;
+      position: relative;
+    }
+    .timeline::before {
+      content: '';
+      position: absolute;
+      top: 25px;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--pending);
+      z-index: 1;
+    }
+    .step {
+      position: relative;
+      text-align: center;
+      flex: 1;
+      z-index: 2;
+    }
+    .step .circle {
+      width: 50px; height: 50px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 8px;
+      font-size: 20px;
+      color: white;
+    }
+    .step.done .circle { background: var(--done); }
+    .step.active .circle { background: var(--active); box-shadow: 0 0 10px rgba(13,110,253,0.5); }
+    .step.pending .circle { background: var(--pending); color: #6c757d; }
+    .step small { font-weight: 600; display: block; }
+
+    /* Shipment details */
+    .shipment-details {
+      max-width: 900px;
+      margin: 30px auto;
+      background: #fff;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+    }
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px 40px;
+    }
+    .detail-item strong {
+      display: block;
+      color: #495057;
+      margin-bottom: 4px;
+    }
+    .detail-item { font-size: 15px; }
+
+    /* Pending alert */
+    .inactive-alert {
+      max-width: 750px;
+      margin: 40px auto;
+      background: #fff3f3;
+      border: 1px solid #f5c2c7;
+      color: #842029;
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(220,53,69,.4); }
+      70% { box-shadow: 0 0 0 12px rgba(220,53,69,0); }
+      100% { box-shadow: 0 0 0 0 rgba(220,53,69,0); }
+    }
+  </style>
+</head>
+<body>
+  {% include 'User/header.html' %}
+
+  <!-- Hero -->
+  <div class="hero">
+    <h1><i class="fas fa-shipping-fast me-2"></i> Track Your Shipment</h1>
+    <p>Stay updated on the progress of your package in real time</p>
+
+    <form class="tracking-form d-flex" method="POST" action="{{ url_for('track_page') }}">
+      <input type="text" name="tracking_no" class="form-control" placeholder="Enter your tracking number..." required>
+      <button class="btn btn-dark ms-2" type="submit"><i class="fas fa-search me-1"></i> Track</button>
+    </form>
+  </div>
+
+  {% if searched %}
+    {% if shipment %}
+      {% set cs = shipment.current_status or '' %}
+
+      {% if cs == 'Pending' %}
+        <!-- Alert for inactive -->
+        <div class="inactive-alert">
+          <i class="fas fa-exclamation-triangle fa-2x mb-2"></i>
+          <h5><b>Tracking Not Active</b></h5>
+          <p>Your tracking number <b>{{ shipment.tracking_no }}</b> is currently inactive.</p>
+          <p>✅ It will only be activated after payment is completed and the package has been dropped at our office.</p>
+        </div>
+      {% else %}
+        <!-- Status Card -->
+        <div class="status-card text-center text-danger">
+         <i class="fas fa-box me-2 text-primary"></i> <h4 class="mb-1"><strong>Tracking No:</strong> {{ shipment.tracking_no }}</h4>
+          <span class="badge bg-primary">{{ shipment.current_status }}</span>
+        </div>
+
+        <!-- Timeline -->
+        {% set step1 = 'Registered' %}
+        {% set step2 = 'Assigned' %} 
+        {% set step3 = 'Out for Delivery' %}
+        {% set step4 = 'Delivered' %}
+
+        {% set steps = [step1, step2, step3, step4] %}
+
+ <div class="timeline text-danger">
+  {% set steps = ['Registered', 'Assigned', 'Out for Delivery', 'Delivered'] %}
+  {% for step in steps %}
+    {% set state = 'pending' %}
+    {% if steps.index(step) < steps.index(shipment.current_status) %} {% set state = 'done' %} {% endif %}
+    {% if step == shipment.current_status %} {% set state = 'active' %} {% endif %}
+
+    <div class="step {{ state }}">
+      <div class="circle">
+        {% if step == 'Registered' %}<i class="fas fa-file-alt"></i>{% endif %}
+        {% if step == 'Assigned' %}<i class="fas fa-user-check"></i>{% endif %}
+        {% if step == 'Out for Delivery' %}<i class="fas fa-truck"></i>{% endif %}
+        {% if step == 'Delivered' %}<i class="fas fa-check"></i>{% endif %}
+      </div>
+      <small>
+        {{ step }}
+       {% if step == 'Assigned' and shipment.rider_name %}
+    <br>
+    <h3 style="font-weight: normal; font-size:0.85rem;">
+        Currently Assigned to <br>
+        <span class="text-danger" > <strong>RIDER {{ shipment.rider_name }}</strong></span>
+    </h3>
+{% endif %}
+       {% if step == 'Out for Delivery' and shipment.rider_location %}
+  <span>On its way ({{ shipment.rider_location }}) — 
+      <a href="{{ map_link }}" target="_blank" class="text-primary">See Live Location</a>
+  </span>
+{% endif %}
+
+      </small>
+    </div>
+  {% endfor %}
+</div>
+
+
+
+        <!-- Shipment Details -->
+       <div class="shipment-details text-danger">
+  <h5 class="mb-3"><i class="fas fa-info-circle me-2" ></i> Shipment Details</h5>
+  <table class="table table-bordered align-middle">
+    <tbody>
+      <!-- Tracking -->
+      <tr>
+        <td><strong>Tracking No:</strong></td>
+        <td>{{ shipment.tracking_no }}</td>
+      </tr>
+      <tr>
+        <td><strong>Current Status:</strong></td>
+        <td><span class="badge bg-primary">{{ shipment.current_status }}</span></td>
+      </tr>
+
+      <!-- Sender -->
+      <tr>
+        <td><strong>Sender:</strong></td>
+        <td>
+          {{ shipment.sender_name }} ({{ shipment.sender_phone }})<br>
+          {{ shipment.sender_email }}<br>
+          <small class="text-muted">{{ shipment.sender_address }}</small>
+        </td>
+      </tr>
+
+      <!-- Receiver -->
+      <tr>
+        <td><strong>Receiver:</strong></td>
+        <td>
+          {{ shipment.receiver_name }} ({{ shipment.receiver_phone }})<br>
+          {{ shipment.receiver_email }}<br>
+          <small class="text-muted">{{ shipment.receiver_address }}</small>
+        </td>
+      </tr>
+
+      <!-- Destination -->
+      <tr>
+        <td><strong>Destination:</strong></td>
+        <td>{{ shipment.receiver_address }}</td>
+      </tr>
+
+      <!-- Package -->
+      <tr>
+        <td><strong>Package:</strong></td>
+        <td>
+          {{ shipment.package_type }} — {{ shipment.weight }} kg
+          {% if shipment.notes %}
+            <br><em>{{ shipment.notes }}</em>
+          {% endif %}
+          {% if shipment.package_image %}
+            <br><img src="{{ url_for('static', filename='uploads/' ~ shipment.package_image) }}" 
+                     alt="Package Image" style="max-width:150px; border-radius:8px; margin-top:8px;">
+          {% endif %}
+        </td>
+      </tr>
+
+      <!-- Dates -->
+      {% if shipment.registered_at %}
+      <tr>
+        <td><strong>Registered At:</strong></td>
+        <td>{{ shipment.registered_at.strftime('%d %b %Y, %I:%M %p') }}</td>
+      </tr>
+      {% endif %}
+      {% if shipment.assigned_at %}
+      <tr>
+        <td><strong>Assigned To Rider At:</strong></td>
+        <td>{{ shipment.assigned_at.strftime('%d %b %Y, %I:%M %p') }}</td>
+      </tr>
+      {% endif %}
+      {% if shipment.out_for_delivery_at %}
+      <tr>
+        <td><strong>Out For Delivery At:</strong></td>
+        <td>{{ shipment.out_for_delivery_at.strftime('%d %b %Y, %I:%M %p') }}</td>
+      </tr>
+      {% endif %}
+      {% if shipment.delivered_at %}
+      <tr>
+        <td><strong>Delivered At:</strong></td>
+        <td>{{ shipment.delivered_at.strftime('%d %b %Y, %I:%M %p') }}</td>
+      </tr>
+      {% endif %}
+
+      <!-- Rider -->
+      {% if shipment.rider_name %}
+      <tr>
+        <td><strong>Rider:</strong></td>
+        <td>
+          {{ shipment.rider_name }} ({{ shipment.rider_phone }})
+          {% if shipment.rider_location %}
+            <br><small class="text-muted">Currently at: {{ shipment.rider_location }}</small>
+          {% endif %}
+        </td>
+      </tr>
+      {% endif %}
+    </tbody>
+  </table>
+  <h3 class="text-danger">Registered At : {{ shipment.created_at }}</h3>
+</div>
+
+      {% endif %}
+    {% else %}
+      <!-- Not found -->
+      <div class="text-center mt-5">
+        <i class="fas fa-times-circle fa-2x text-danger mb-3"></i>
+        <h5>Tracking number not found</h5>
+        <p class="text-muted">Please check the number and try again.</p>
+      </div>
+    {% endif %}
+  {% endif %}
+
+  {% include 'User/footer.html' %}
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

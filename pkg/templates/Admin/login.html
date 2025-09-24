@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Frontdesk Login</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      /* fallback color */
+      background-color: #6f42c1;  /* a nice purple tone */
+      
+      /* background image */
+      background-image: url('https://images.unsplash.com/photo-1508780709619-79562169bc64?auto=format&fit=crop&w=1350&q=80');
+      background-size: cover;       /* cover entire screen */
+      background-position: center;  /* center image */
+      background-repeat: no-repeat; /* prevent tiling */
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.9); /* slight transparency */
+      border-radius: 12px;
+    }
+  </style>
+</head>
+<body class="d-flex justify-content-center align-items-center vh-100">
+
+  <div class="card shadow-lg p-4" style="width: 350px;">
+    <h4 class="text-center mb-3">Frontdesk Login</h4>
+
+    <form method="POST" action="{{ url_for('frontdesk_login') }}">
+      <div class="mb-3">
+        <label class="form-label">Username</label>
+        <input type="text" name="username" class="form-control" required value="{{ username }}">
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Password</label>
+        <input type="password" name="password" class="form-control" required>
+      </div>
+
+      <button type="submit" class="btn btn-primary w-100">Login</button>
+    </form>
+  </div>
+
+</body>
+</html>
