@@ -23,9 +23,7 @@
      
       <!-- GPS Tracking -->
       <div class="mb-3">
-        <label class="form-label fw-bold">GPS Tracking:</label>
-        <button id="gpsToggleBtn" class="btn btn-outline-primary btn-sm">Turn On</button>
-        <span id="gpsStatus" class="ms-2 text-muted">OFF</span>
+        
         <p class="text-danger small">⚠️ Do not turn off location until delivery is completed.</p>
       </div>
     
@@ -235,7 +233,7 @@ document.querySelectorAll(".acceptBtn").forEach(btn => {
             },
             (error) => {
                 btn.disabled = false; // re-enable if GPS denied
-                alert("⚠️ GPS is required to accept delivery. Please allow location access.");
+                alert("⚠️ GPS is required to accept delivery. PLEASE PUT ON YOUR LOCATION AND DONT SWITCH IT OFF TILL AFTER DELIVERY");
             },
             { enableHighAccuracy: true, maximumAge: 0, timeout: 5000 }
         );

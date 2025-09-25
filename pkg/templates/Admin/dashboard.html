@@ -75,13 +75,51 @@
   </style>
 </head>
 <body>
+<div class="alert shadow-sm border-0 mb-4 m-3" role="alert" 
+     style="background: linear-gradient(135deg, #fff3cd, #ffeeba); 
+            border-left: 8px solid #e74c3c; 
+            border-radius: 12px; 
+            color: #5a3e00; 
+            font-size: 15px;">
 
+  <div class="d-flex align-items-start">
+    <!-- Icon -->
+    <div class="me-3">
+      <i class="fas fa-exclamation-triangle" 
+         style="color:#e74c3c; font-size:28px;"></i>
+    </div>
+
+    <!-- Text -->
+    <div>
+      <h5 class="fw-bold mb-2" style="color:#b33a00;">
+        🚨 Important Notice for Frontdesk Staff
+      </h5>
+      <p class="mb-2">
+        <strong class="text-danger">Do <u>NOT</u> add/register a shipment until:</strong>
+      </p>
+      <ul class="mb-2 ps-3" style="list-style:none;">
+        <li class="mb-1">📦 The package has been <b>confirmed and handed over</b></li>
+        <li>💰 Payment has been <b>fully received</b></li>
+      </ul>
+      <p class="small text-muted mb-0">
+        ⚠️ Failure to follow this may cause tracking & delivery errors.
+      </p>
+    </div>
+  </div>
+</div>
 <div class=" my-5">
 
   <!-- Navbar -->
   <nav class="navbar navbar-expand-lg navbar-dark bg-danger mb-4">
     <div class="container-fluid">
       <a class="navbar-brand fw-bold" href="#">📋 OMAK Frontdesk</a>
+        <div class="text-start mb-3 navbar-brand fw-bold">
+          <a href="/" class="btn btn-outline-dark text-light">
+      <i class="fas fa-home me-2"></i> Back to Home
+    </a>
+        <div class="text-start mb-3">
+   
+  </div>
       
     </div>
   </nav>
@@ -109,121 +147,121 @@
 
   <!-- Shipments Table -->
   <div class="card shadow-sm border-0">
-    <div class="card-body">
-      {% if shipments %}
-      <div class="table-responsive">
-        <table class="table table-hover align-middle">
-          <thead class="table-dark">
-            <tr>
-              <th>ID</th>
-              <th>Sender</th>
-              <th>Receiver</th>
-              <th>Status</th>
-              <th>Tracking No</th>
-              <th>Created</th>
-              <th>Actions</th>
-              <th>Receipt</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for s in shipments %}
-            <tr>
-              <td><b>#{{ s.id }}</b></td>
-              <td>
-                <span class="fw-semibold">{{ s.sender_name }}</span><br>
-                <small class="text-muted">{{ s.sender_phone }}</small>
-              </td>
-              <td>
-                <span class="fw-semibold">{{ s.receiver_name }}</span><br>
-                <small class="text-muted">{{ s.receiver_phone }}</small>
-              </td>
-              <td>
-                <span class="badge 
-                  {% if s.current_status == 'Pending' %} bg-secondary
-                  {% elif s.current_status == 'Registered' %} bg-success
-                  {% elif s.current_status == 'Assigned' %} bg-info text-dark
-                  {% elif s.current_status == 'Out for Delivery' %} bg-warning text-dark
-                  {% elif s.current_status == 'Delivered' %} bg-primary
-                  {% else %} bg-dark {% endif %}">
-                  {{ s.current_status }}
-                </span>
-              </td>
-              <td>
-                {% if s.tracking_no %}
-                  <code class="text-success">{{ s.tracking_no }}</code>
-                {% else %}
-                  <span class="text-muted">-</span>
+  <div class="card-body">
+    {% if shipments %}
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead class="table-dark">
+          <tr>
+            <th>ID</th>
+            <th>Sender</th>
+            <th>Receiver</th>
+            <th>Status</th>
+            <th>Tracking No</th>
+            <th>Delivery code</th>
+            <th>Created</th>
+            <th>Actions</th>
+            <th>Receipt</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in shipments %}
+          <tr>
+            <td><b>#{{ s.id }}</b></td>
+            <td>
+              <span class="fw-semibold">{{ s.sender_name }}</span><br>
+              <small class="text-muted">{{ s.sender_phone }}</small>
+            </td>
+            <td>
+              <span class="fw-semibold">{{ s.receiver_name }}</span><br>
+              <small class="text-muted">{{ s.receiver_phone }}</small>
+            </td>
+            <td>
+              <span class="badge 
+                {% if s.current_status == 'Pending' %} bg-secondary
+                {% elif s.current_status == 'Registered' %} bg-success
+                {% elif s.current_status == 'Assigned' %} bg-info text-dark
+                {% elif s.current_status == 'Out for Delivery' %} bg-warning text-dark
+                {% elif s.current_status == 'Delivered' %} bg-primary
+                {% else %} bg-dark {% endif %}">
+                {{ s.current_status }}
+              </span>
+            </td>
+            <td>{{ s.tracking_no }}</td>
+            <td>
+              {% if s.delivery_confirmation %}
+                {% if s.current_status == "Delivered" %}
+                  <span class="text-danger fw-bold">{{ s.delivery_confirmation.otp_code }}</span>
+                {% elif s.current_status == "Out for Delivery" %}
+                  <div id="otpSection{{ s.id }}">
+                    <input type="text" id="otpInput{{ s.id }}" placeholder="Enter delivery code" class="form-control form-control-sm mb-1">
+                    <button class="btn btn-primary btn-sm" onclick="confirmDelivery({{ s.id }})">Confirm Delivery</button>
+                  </div>
                 {% endif %}
-              </td>
-              <td>{{ s.created_at.strftime("%d %b %Y %H:%M") }}</td>
-              <td>
-                <div class="btn-group" role="group">
-                  {% if s.current_status == 'Pending' %}
-                  <form method="POST" action="{{ url_for('register_shipment', shipment_id=s.id) }}">
-                    <button type="submit" class="btn btn-sm btn-success" onclick="return confirm('Register this shipment?')">
-                      📦 Register
-                    </button>
-                  </form>
-                  {% elif s.current_status == 'Registered' %}
-                  <button class="btn btn-sm btn-outline-success" data-bs-toggle="modal" data-bs-target="#assignRider{{ s.id }}">
-                    🚚 Assign Rider
+              {% else %}
+                <span class="text-muted">None yet</span>
+              {% endif %}
+            </td>
+            <td>{{ s.created_at.strftime("%d %b %Y %H:%M") }}</td>
+            <td>
+              <div class="btn-group" role="group">
+                {% if s.current_status == 'Pending' %}
+                <form method="POST" action="{{ url_for('register_shipment', shipment_id=s.id) }}">
+                  <button type="submit" class="btn btn-sm btn-success" onclick="return confirm('Register this shipment?')">
+                    📦 Register
                   </button>
-                  {% endif %}
-                  <button class="btn btn-sm btn-outline-dark" data-bs-toggle="modal" data-bs-target="#viewShipment{{ s.id }}">
-                    🔍 View
-                  </button>
-                </div>
-              </td>
-              <td>
-                <a href="{{ url_for('generate_receipt', shipment_id=s.id) }}" class="btn btn-sm btn-danger" target="_blank">
-                  🖨️ Print
-                </a>
-              </td>
-            </tr>
-
-            <!-- View Shipment Modal -->
-            <div class="modal fade" id="viewShipment{{ s.id }}" tabindex="-1" aria-hidden="true">
-              <div class="modal-dialog modal-lg modal-dialog-centered">
-                <div class="modal-content">
-                  <div class="modal-header bg-dark text-white">
-                    <h5 class="modal-title">📦 Shipment #{{ s.id }} Details</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                  </div>
-                  <div class="modal-body">
-                    <h6 class="text-danger">Sender Information</h6>
-                    <p>
-                      <b>Name:</b> {{ s.sender_name }}<br>
-                      <b>Phone:</b> {{ s.sender_phone }}<br>
-                      <b>Email:</b> {{ s.sender_email or '-' }}<br>
-                      <b>Address:</b> {{ s.sender_address or '-' }}
-                    </p>
-                    <h6 class="text-danger">Receiver Information</h6>
-                    <p>
-                      <b>Name:</b> {{ s.receiver_name }}<br>
-                      <b>Phone:</b> {{ s.receiver_phone }}<br>
-                      <b>Email:</b> {{ s.receiver_email or '-' }}<br>
-                      <b>Address:</b> {{ s.receiver_address or '-' }}
-                    </p>
-                    <h6 class="text-danger">Package Information</h6>
-                    <p>
-                      <b>Status:</b> {{ s.current_status }}<br>
-                      <b>Tracking No:</b> {{ s.tracking_no or '-' }}<br>
-                      <b>Created:</b> {{ s.created_at.strftime("%d %b %Y %H:%M") }}
-                    </p>
-                    <h6 class="text-danger">Rider Assignment</h6>
-                    <p>
-                      {% if s.rider %}
-                        <b>Assigned To:</b> {{ s.rider.fullname }} ({{ s.rider.phone }})
-                      {% else %}
-                        <span class="text-muted">No rider assigned yet.</span>
-                      {% endif %}
-                    </p>
-                  </div>
-                </div>
+                </form>
+                {% elif s.current_status == 'Registered' %}
+                <button class="btn btn-sm btn-outline-success" data-bs-toggle="modal" data-bs-target="#assignRider{{ s.id }}">
+                  🚚 Assign Rider
+                </button>
+                {% endif %}
+                <button class="btn btn-sm btn-outline-dark" data-bs-toggle="modal" data-bs-target="#viewShipment{{ s.id }}">
+                  🔍 View
+                </button>
               </div>
-            </div>
+            </td>
+            <td>
+              <a href="{{ url_for('generate_receipt', shipment_id=s.id) }}" class="btn btn-sm btn-danger" target="_blank">
+                🖨️ Print
+              </a>
+            </td>
+          </tr>
+          <!-- View Shipment Modal -->
+<div class="modal fade" id="viewShipment{{ s.id }}" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-dark text-white">
+        <h5 class="modal-title">📦 Shipment #{{ s.id }} Details</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <h6 class="text-danger">Sender Information</h6>
+        <p>
+          <b>Name:</b> {{ s.sender_name }}<br>
+          <b>Phone:</b> {{ s.sender_phone }}<br>
+          <b>Email:</b> {{ s.sender_email or '-' }}<br>
+          <b>Address:</b> {{ s.sender_address or '-' }}
+        </p>
+        <h6 class="text-danger">Receiver Information</h6>
+        <p>
+          <b>Name:</b> {{ s.receiver_name }}<br>
+          <b>Phone:</b> {{ s.receiver_phone }}<br>
+          <b>Email:</b> {{ s.receiver_email or '-' }}<br>
+          <b>Address:</b> {{ s.receiver_address or '-' }}
+        </p>
+        <h6 class="text-danger">Package Information</h6>
+        <p>
+          <b>Status:</b> {{ s.current_status }}<br>
+          <b>Tracking No:</b> {{ s.tracking_no or '-' }}<br>
+          <b>Created:</b> {{ s.created_at.strftime("%d %b %Y %H:%M") }}
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
 
-        <!-- Assign Rider Modal -->
+<!-- Assign Rider Modal -->
 <div class="modal fade" id="assignRider{{ s.id }}" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-md modal-dialog-centered">
     <div class="modal-content">
@@ -251,15 +289,16 @@
   </div>
 </div>
 
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-      {% else %}
-      <p class="text-muted text-center">No shipments found.</p>
-      {% endif %}
+          {% endfor %}
+        </tbody>
+      </table>
     </div>
+    {% else %}
+    <p class="text-muted text-center">No shipments found.</p>
+    {% endif %}
   </div>
+</div>
+
   
 </div>
 
@@ -302,6 +341,28 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>// Confirm Delivery via OTP
+function confirmDelivery(shipmentId) {
+    const otp = document.getElementById(`otpInput${shipmentId}`).value;
+
+    if (!otp) return alert("⚠️ Please enter the delivery code.");
+
+    fetch(`/rider/confirm_delivery/${shipmentId}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ otp_code: otp })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if(data.status === "success"){
+            alert("✅ Delivery confirmed!Please refresh the page");
+            stopGPSTracking(shipmentId); // Stop GPS after delivery
+            location.reload();
+        } else {
+            alert("❌ " + data.message);
+        }
+    });
+}</script>
 {% include "User/footer.html" %}
 </body>
 </html>

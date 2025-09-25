@@ -251,7 +251,7 @@ Stay safe and deliver responsibly!
             <div style="max-width: 600px; margin: auto; background: #ffffff; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); overflow: hidden;">
                 
                 <div style="background: #007bff; color: white; padding: 15px 20px; text-align: center;">
-                    <h2>🚴 New Delivery Assigned</h2>
+                    <h2>🚴New Delivery Assigned(OMAK LOGISTICS) </h2>
                 </div>
 
                 <div style="padding: 20px; color: #333;">
@@ -406,7 +406,7 @@ def rider_accept_delivery(shipment_id):
 
                         <!-- Header -->
                         <div style="background-color: #007bff; color: white; padding: 25px; text-align: center; border-top-left-radius:10px; border-top-right-radius:10px;">
-                            <h1 style="margin:0;">🚚 Your Package is On Its Way!</h1>
+                            <h1 style="margin:0;">🚚 OMAK LOGISTICS - Your Package is On Its Way!</h1>
                         </div>
 
                         <!-- Body -->
@@ -490,16 +490,26 @@ def rider_location():
 
 
 
-   
 @app.route("/frontdesk/dashboard/")
 def frontdesk_dashboard():
     if not session.get("frontdesk_logged_in"):
         flash("⚠️ Please login first!", "warning")
         return redirect(url_for("frontdesk_login"))
 
+    user = Users.query.get(session["user_id"])
+
     shipments = Shipment.query.order_by(Shipment.created_at.desc()).all()
-    riders = Users.query.filter_by(role="rider").all()  # Only rider
-    return render_template("Admin/dashboard.html", shipments=shipments,riders=riders)
+    riders = Users.query.filter_by(role="rider").all()
+
+    return render_template(
+        "Admin/dashboard.html",
+        shipments=shipments,
+        riders=riders,
+        user=user
+    )
+
+
+
 
 @app.route("/shipment/<int:shipment_id>/assign_rider/", methods=["POST"])
 def assign_rider(shipment_id):
@@ -526,7 +536,7 @@ def assign_rider(shipment_id):
     return redirect(url_for("frontdesk_dashboard"))
 
 
-@app.route("/frontdesk/create-customer/", methods=["POST"])
+@app.route("/frontdesk/create-customer/", methods=["POST", "GET"])
 def frontdesk_create_customer():
     fullname = request.form.get("fullname")
     email = request.form.get("email")
@@ -535,7 +545,7 @@ def frontdesk_create_customer():
 
     if not fullname or not phone:
         flash("⚠️ Full name and phone are required!", "warning")
-        return redirect(request.referrer)
+        return redirect(url_for("frontdesk_dashboard"))
 
     # check for duplicates by phone
     existing = Customer.query.filter_by(phone=phone).first()
@@ -606,7 +616,7 @@ def register_shipment(shipment_id):
     if shipment.sender_email:
         print(">>> Preparing to send email to:", shipment.sender_email)
 
-        subject = "Your Shipment is Now Registered 🚚"
+        subject = "Your OMAK LOGISTICS Shipment is Now Registered 🚚"
         body = f"""
 Dear {shipment.sender_name},
 
@@ -711,7 +721,7 @@ def frontdesk_book_shipment():
                     recipients=[sender_email]
                 )
                 msg.html = f"""
-                    <h2>Shipment Registered Successfully</h2>
+                    <h2>OMAK LOGISTICS - Shipment Registered Successfully</h2>
                     <p>Dear {sender_name},</p>
                     <p>Your shipment has been registered.</p>
                     <p><b>Tracking Number:</b> {tracking_no}</p>
@@ -793,7 +803,7 @@ def rider_confirm_delivery(shipment_id):
             )
             msg.html = f"""
             <div style="font-family: Arial, sans-serif; padding: 20px; background: #f9f9f9;">
-                <h2 style="color: #28a745;">✅ Package Delivered</h2>
+                <h2 style="color: #28a745;">✅ Package Delivered -OMAK LOGISTICS</h2>
                 <p>Dear <strong>{shipment.sender_name}</strong>,</p>
                 <p>Your shipment with tracking number 
                    <strong>{shipment.tracking_no}</strong> 
@@ -816,7 +826,7 @@ def rider_confirm_delivery(shipment_id):
             )
             msg.html = f"""
             <div style="font-family: Arial, sans-serif; padding: 20px; background: #f9f9f9;">
-                <h2 style="color: #28a745;">✅ Package Received</h2>
+                <h2 style="color: #28a745;">✅ Package Received- OMAK LOGISTICS</h2>
                 <p>Dear <strong>{shipment.receiver_name}</strong>,</p>
                 <p>Your package from 
                    <strong>{shipment.sender_name}</strong> 

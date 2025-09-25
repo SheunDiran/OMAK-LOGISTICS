@@ -117,27 +117,39 @@
 
 
 
-<footer class="site-footer bg-light text-dark">
-  <div class="container text-center">
-    <div class="footer-main mb-2">
-      Copyright © <span id="year"></span> 
-      <strong>OMAK Multi Concept LTD</strong> | All rights reserved.
+<footer style="background:#f8f9fa; color:#212529; padding:15px 0; margin-top:20px; border-top:1px solid #dee2e6;">
+  <div style="text-align:center; max-width:1000px; margin:0 auto;">
+    
+    <!-- Main Footer Text -->
+    <div style="margin-bottom:8px; font-size:14px;color:#dc3545;">
+      &copy; <span id="year"></span> 
+      <strong>OMAK Multi Concept LTD</strong>. All rights reserved.
       <br>
-      <a href="#" class="text-danger" data-bs-toggle="modal" data-bs-target="#termsModal">Terms of Use</a> | 
-      <a href="#" class="text-danger" data-bs-toggle="modal" data-bs-target="#privacyModal">Privacy Policy</a>
+      <a href="#" style="color:#dc3545; font-weight:600; text-decoration:none;" data-bs-toggle="modal" data-bs-target="#termsModal">Terms of Use</a> | 
+      <a href="#" style="color:#dc3545; font-weight:600; text-decoration:none;" data-bs-toggle="modal" data-bs-target="#privacyModal">Privacy Policy</a>
     </div>
 
-    <!-- Subtle developer credit -->
-    <div class="footer-credit mt-2">
-      <small class="text-muted">
-        Developed by 
-        <a class="text-primary" href="https://sheundiran.github.io/Sheun_Portfolio/" target="_blank">
-          FAVERA TECH
-        </a>
-      </small>
+    <!-- Developer Credit -->
+    <div style="margin-top:5px; font-size:13px; color:#6c757d;">
+      Developed with ❤️ by 
+      <a href="https://sheundiran.github.io/Sheun_Portfolio/" target="_blank" 
+         style="color:#0d6efd; font-weight:600; text-decoration:none;">
+        FAVERA TECH
+      </a>
     </div>
   </div>
 </footer>
+
+<script>
+  document.getElementById("year").textContent = new Date().getFullYear();
+</script>
+
+
+<script>
+  // Auto update year
+  document.getElementById("year").textContent = new Date().getFullYear();
+</script>
+
 
 <script>
   document.getElementById('year').textContent = new Date().getFullYear();

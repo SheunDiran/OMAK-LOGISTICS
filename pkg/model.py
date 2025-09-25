@@ -94,6 +94,12 @@ class Shipment(db.Model):
     sender_lga_rel = db.relationship("Lga", foreign_keys=[sender_lga])
     receiver_state_rel = db.relationship("State", foreign_keys=[receiver_state])
     receiver_lga_rel = db.relationship("Lga", foreign_keys=[receiver_lga])
+    delivery_confirmation = db.relationship(
+        "DeliveryConfirmation",
+        backref="shipment",
+        uselist=False,   # one-to-one (each shipment has one confirmation entry)
+        cascade="all, delete-orphan"
+    )
 
 class Customer(db.Model):
     __tablename__ = 'customers'

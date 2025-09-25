@@ -4,6 +4,7 @@
   <h2 class="fw-bold text-danger mb-4">👤 All Senders (Users + Customers)</h2>
 
   <div class="table-responsive">
+     {% if users or customers %}
     <table class="table table-hover align-middle">
       <thead class="table-dark">
         <tr>
@@ -17,6 +18,7 @@
         </tr>
       </thead>
       <tbody>
+     
         {% for u in users %}
         <tr>
           <td>#U{{ u.id }}</td>
@@ -40,6 +42,9 @@
           <td>{{ c.created_at.strftime("%d %b %Y %H:%M") if c.created_at else "-" }}</td>
         </tr>
         {% endfor %}
+        {% else %}
+    <p class="text-muted text-center">No senders details yet(No users/senders yet).</p>
+    {% endif %}
       </tbody>
     </table>
   </div>

@@ -7,6 +7,9 @@
 <title>Book a Shipment</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<!-- Bootstrap CSS -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
 
 <style>
   body {font-family: 'Poppins', sans-serif; background: #f4f6f8; margin:0; padding:0;}
@@ -124,15 +127,148 @@
     {% endfor %}
   {% endif %}
 {% endwith %}
-<div class="container">
-  <div class="container my-5">
+
+<div >
+  <div class=" m-5 p-5 my-5">
+    <header class="navbar navbar-expand-lg bg-white shadow-sm">
+  <div class="container d-flex align-items-center justify-content-between">
+
+    <!-- Logo -->
+    <a href="/" class="navbar-brand fw-bold text-danger" style="font-size: 22px;">
+      Omak Multi Concept Ltd
+    </a>
+
+    <!-- Hamburger (appears on mobile) -->
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+      aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <!-- Navigation -->
+    <div class="collapse navbar-collapse" id="mainNav">
+      <ul class="navbar-nav ms-auto" style="gap: 20px;">
+
+        <!-- About Us -->
+        <li class="nav-item dropdown position-static">
+          <a class="nav-link dropdown-toggle" href="/about/" data-bs-toggle="dropdown">ABOUT US</a>
+          <div class="dropdown-menu w-100 mt-0 border-0 shadow-lg p-4">
+            <div class="row">
+              <div class="col-md-5">
+                <img src="/static/images/oma.jpeg" class="img-fluid rounded" style="max-height:250px;" alt="Omak">
+              </div>
+              <div class="col-md-3">
+                <h6 class="fw-bold border-bottom border-danger">ABOUT OMAK MULTI</h6>
+                <a class="dropdown-item" href="/about/">ABOUT OMAK</a>
+                <a class="dropdown-item" href="/track/">TRACKING</a>
+                <a class="dropdown-item" href="/book-shipment/">SHIPMENT</a>
+              </div>
+             
+            </div>
+          </div>
+        </li>
+
+        <!-- Services -->
+        <li class="nav-item dropdown position-static">
+          <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">SERVICES</a>
+          <div class="dropdown-menu w-100 mt-0 border-0 shadow-lg p-4">
+            <div class="row text-center">
+              <div class="col-md-3">
+                <a href="/services" class="text-decoration-none">
+                  <img src="/static/images/state.jpg" class="img-fluid rounded mb-2" style="height:160px;object-fit:cover;">
+                  <h6 class="fw-bold">STATE RIDERS DELIVERY</h6>
+                </a>
+              </div>
+              <div class="col-md-3">
+                <a href="/services" class="text-decoration-none">
+                  <img src="/static/images/interstate.jpg" class="img-fluid rounded mb-2" style="height:160px;object-fit:cover;">
+                  <h6 class="fw-bold">INTERSTATE LOGISTICS</h6>
+                </a>
+              </div>
+              <div class="col-md-3">
+                <a href="/services" class="text-decoration-none">
+                  <img src="/static/images/intercontinental.jpeg" class="img-fluid rounded mb-2" style="height:160px;object-fit:cover;">
+                  <h6 class="fw-bold">INTERCONTINENTAL LOGISTICS</h6>
+                </a>
+              </div>
+              <div class="col-md-3">
+                <a href="/services" class="text-decoration-none">
+                  <img src="/static/images/cargo.jpg" class="img-fluid rounded mb-2" style="height:160px;object-fit:cover;">
+                  <h6 class="fw-bold">CARGO DELIVERY</h6>
+                </a>
+              </div>
+            </div>
+          </div>
+        </li>
+
+       
+
+        <!-- Quick Service -->
+       <li class="nav-item dropdown">
+  <!-- Toggle -->
+  <a href="#" 
+     class="nav-link d-flex align-items-center quick-search-toggle" 
+     data-bs-toggle="dropdown" 
+     role="button" 
+     aria-expanded="false">
+    <i class="fas fa-search me-2 text-dark"></i>
+    <i class="fas fa-bars me-2 text-danger"></i>
+    <span class="fw-bold text-danger">QUICK SERVICE</span>
+  </a>
+
+  <!-- Dropdown -->
+  <div class="dropdown-menu dropdown-menu-end p-3 shadow-lg rounded-3 quick-search-menu bg-danger text-white" style="min-width: 280px;">
+    
+    <!-- Tracking Form -->
+   <div class="mb-4">
+  <h6 class="text-uppercase text-white fw-semibold mb-2 small">Track Domestic Shipments</h6>
+  <form class="d-flex flex-column gap-2" action="{{ url_for('track_page') }}" method="POST">
+    <input 
+      type="text" 
+      class="form-control form-control-sm" 
+      placeholder="Enter tracking number" 
+      name="tracking_no" 
+      required
+    >
+    <button type="submit" class="btn btn-dark btn-sm w-100">
+      <i class="fas fa-search me-1"></i> Track
+    </button>
+  </form>
+</div>
+
+
+    <!-- Quick Links -->
+    <ul class="list-unstyled mb-3">
+      {% if session.get('user_id') %}
+        <li><a class="dropdown-item text-white" href="/dashboard/"><i class="fas fa-tachometer-alt me-2"></i> Dashboard</a></li>
+      {% endif %}
+      <li><a class="dropdown-item text-white" href="#"><i class="fas fa-globe me-2"></i> Track International</a></li>
+      <li><a class="dropdown-item text-white" href="/book-shipment/"><i class="fas fa-truck me-2"></i> Ship Now</a></li>
+      <li><a class="dropdown-item text-white" href="/contact/"><i class="fas fa-envelope me-2"></i> Contact Us</a></li>
+    </ul>
+
+    <!-- Auth Buttons -->
+    {% if session.get('user_id')==None %}
+      <div class="d-flex flex-column gap-2">
+        <a href="{{ url_for('auth') }}" class="btn btn-light btn-sm fw-bold w-100">LOGIN</a>
+        <a href="{{ url_for('auth') }}" class="btn btn-outline-light btn-sm fw-bold w-100">OPEN ACCOUNT</a>
+      </div>
+    {% endif %}
+  </div>
+</li>
+
+
+      </ul>
+    </div>
+  </div>
+</header>
 
   <!-- Back Home Button -->
   <div class="text-start mb-3">
-    <a href="/" class="btn btn-outline-danger">
+    <a href="/frontdesk/dashboard/" class="btn btn-outline-danger">
       <i class="fas fa-home me-2"></i> Back to Home
     </a>
   </div>
+
 
   
 
@@ -148,36 +284,70 @@
 </ul>
 
 <form id="shipmentForm" method="POST" action="{{  form_action }}" enctype="multipart/form-data">
+<div class="alert alert-info small">
+  ℹ️ If the customer you’re booking for is 
+  <strong>not listed in the dropdown</strong>, please 
+  <a href="/frontdesk/create-customer/" class="alert-link">create an account for them first</a>.
+</div>
 
   <!-- Step 1: Pickup -->
-  <div class="step active-step">
-    <h3>Sender Information</h3>
-    <label>Sender Contact Name</label>
-    <input type="text" name="sender_name"value="{{ user.fullname }}" required>
-    <label>Sender Phone</label>
-    <input type="number" name="sender_phone"value="{{ user.phone }}" required>
-    <label>Sender Email</label>
-    <input type="email" name="sender_email"value="{{ user.email }}" required >
+  <!-- Step 1: Pickup -->
+<div class="step">
+  <h4>Sender Information</h4>
 
-    <label>Sender State</label>
-    <select name="sender_state" id="sender_state" required>
-      <option value="">Select State</option>
-      {% for state in states %}
-        <option value="{{ state.state_id }}">{{ state.state_name }}</option>
-      {% endfor %}
+  <div class="mb-3">
+    <label for="sender_id" class="form-label">Select Sender</label>
+    <select id="sender_id" name="sender_id" class="form-select" onchange="prefillSender(this)">
+      <option value="">-- Select Sender --</option>
+      <optgroup label="Online Customers">
+        {% for u in online_senders %}
+          <option value="{{ u.id }}" data-type="user"
+                  data-name="{{ u.fullname }}"
+                  data-phone="{{ u.phone }}"
+                  data-email="{{ u.email }}"
+                  data-address="{{ u.address }}">
+            {{ u.fullname }} ({{ u.email or u.phone }})
+          </option>
+        {% endfor %}
+      </optgroup>
+      <optgroup label="Walk-in Customers">
+        {% for c in walkin_customers %}
+          <option value="{{ c.id }}" data-type="customer"
+                  data-name="{{ c.fullname }}"
+                  data-phone="{{ c.phone }}"
+                  data-email="{{ c.email }}"
+                  data-address="{{ c.address }}">
+            {{ c.fullname }} ({{ c.phone }})
+          </option>
+        {% endfor %}
+      </optgroup>
     </select>
-
-    <label>Sender LGA</label>
-    <select id="sender_lga" name="sender_lga" required>
-      <option value="">Select LGA</option>
-    </select>
-
-    <label>Sender Location (Address)</label>
-  <textarea name="sender_address" rows="2">{{ user.address }}</textarea>
-
-
-    <button type="button" class="btn btn-next" onclick="nextStep()">Next</button>
   </div>
+
+  <input type="hidden" name="sender_type" id="sender_type">
+
+  <div class="row">
+    <div class="col-md-6 mb-3">
+      <label class="form-label">Sender Name</label>
+      <input type="text" name="sender_name" class="form-control" required>
+    </div>
+    <div class="col-md-6 mb-3">
+      <label class="form-label">Sender Phone</label>
+      <input type="text" name="sender_phone" class="form-control" required>
+    </div>
+    <div class="col-md-6 mb-3">
+      <label class="form-label">Sender Email</label>
+      <input type="email" name="sender_email" class="form-control">
+    </div>
+    <div class="col-12 mb-3">
+      <label class="form-label">Sender Location (Address)</label>
+      <input type="text" name="sender_address" class="form-control">
+    </div>
+  </div>
+
+  <button type="button" class="btn btn-next" onclick="nextStep()">Next</button>
+</div>
+
 
   <!-- Step 2: Drop-off -->
   <div class="step">
@@ -269,6 +439,8 @@
 </form>
 
 </div>
+<!-- Bootstrap JS (needed for dismissible alerts) -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.4/jquery.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
@@ -391,6 +563,21 @@ progressItems.forEach((item, index) => {
 showStep(currentStep);
 </script>
 <script>
+function prefillSender(select) {
+  let option = select.options[select.selectedIndex];
+  if (!option.value) return;
+
+  // set hidden type
+  document.getElementById('sender_type').value = option.getAttribute('data-type');
+
+  // fill inputs (editable afterwards)
+  document.querySelector("input[name='sender_name']").value = option.getAttribute("data-name") || "";
+  document.querySelector("input[name='sender_phone']").value = option.getAttribute("data-phone") || "";
+  document.querySelector("input[name='sender_email']").value = option.getAttribute("data-email") || "";
+  document.querySelector("input[name='sender_address']").value = option.getAttribute("data-address") || "";
+}
+</script>
+<script>
 document.addEventListener("DOMContentLoaded", function () {
   let currentStep = 0;
   const steps = document.querySelectorAll('.step');
@@ -401,7 +588,15 @@ document.addEventListener("DOMContentLoaded", function () {
   // Show specific step
   function showStep(index) {
     steps.forEach((step, i) => step.style.display = (i === index) ? 'block' : 'none');
-    progressItems.forEach((item, i) => item.classList.toggle('active', i <= index));
+   // 🔑 Make progress bar NOT directly clickable
+progressItems.forEach((item, index) => {
+  item.style.cursor = "not-allowed"; // show it's not clickable
+  item.addEventListener("click", (e) => {
+    e.preventDefault(); 
+    alert("⚠️ Please follow the steps in order. Use Next/Previous buttons.");
+  });
+});
+
   }
 
   // Validate required inputs in a step
@@ -489,6 +684,25 @@ step4.addEventListener("click", (e) => {
     showStep(currentStep);
   }
 });
+form.addEventListener("submit", function(e) {
+  let allValid = true;
+  steps.forEach((step, i) => {
+    const inputs = step.querySelectorAll("[required]");
+    inputs.forEach(input => {
+      if (!input.value.trim()) {
+        allValid = false;
+        input.classList.add("is-invalid");
+      } else {
+        input.classList.remove("is-invalid");
+      }
+    });
+  });
+
+  if (!allValid) {
+    e.preventDefault();
+    alert("⚠️ Please fill all required fields before submitting.");
+  }
+});
 
   showStep(currentStep);
 
@@ -496,7 +710,7 @@ step4.addEventListener("click", (e) => {
 });
 </script>
 
-
+{%include "User/footer.html"%}
 
 
 

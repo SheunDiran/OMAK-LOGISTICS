@@ -130,7 +130,7 @@ def login():
         # Send Welcome Email on first login
         try:
             msg = Message(
-                subject="🎉 Welcome to Omak Logistics!",
+                subject="🎉 Welcome back to Omak Logistics!",
                 sender=app.config['MAIL_USERNAME'],
                 recipients=[email]
             )
